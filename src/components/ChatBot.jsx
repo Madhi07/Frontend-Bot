@@ -64,36 +64,19 @@ const ChatBot = () => {
     ]);
 
     try {
-      let response;
-      try {
-        response = await fetch("https://testagentapi.episyche.com/ask-enhanced", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          body: JSON.stringify({
-            ddt_id: "72",
-            question: userMessage,
-            current_page_url: currentPage,
-            use_retry: true,
-          }),
-        });
-      } catch (enhancedError) {
-        console.warn("Enhanced API failed, fallback to original:", enhancedError);
-        response = await fetch("https://testagentapi.episyche.com/ask", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          body: JSON.stringify({
-            ddt_id: "72",
-            question: userMessage,
-            start_url: currentPage,
-          }),
-        });
-      }
+      const response = await fetch("https://testagentapi.episyche.com/ask", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          ddt_id: "77",
+          question: userMessage,
+          current_page_url: currentPage,
+          // use_retry: true,
+        }),
+      });
 
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
@@ -101,10 +84,12 @@ const ChatBot = () => {
 
       const data = await response.json();
       console.log("Enhanced Bot Response:", data);
-
+      
+      console.log("current page", currentPage)
       const responseData = data.response || data;
       const { answer, page_url, action, xpath, fill_value, error, context } =
         responseData;
+      
 
       if (data.navigation_flow) {
         console.log(`Navigation Flow: ${data.navigation_flow}`);
@@ -128,7 +113,7 @@ const ChatBot = () => {
         },
       ]);
 
-      // ✅ Step 1: Try current page first
+      // Step 1: Try current page first
       let elementFound = false;
       if (xpath && xpath.trim()) {
         const element = document.evaluate(
@@ -145,7 +130,7 @@ const ChatBot = () => {
         }
       }
 
-      // ✅ Step 2: If not found, navigate
+      // Step 2: If not found, navigate
       if (!elementFound && page_url && page_url !== currentPage && page_url !== "") {
         console.log(`Navigating to: ${page_url}`);
 
@@ -186,6 +171,7 @@ const ChatBot = () => {
       setIsLoading(false);
     }
   };
+
 
   const handleElementInteraction = async (xpath, fillValue, action) => {
     try {
@@ -354,11 +340,9 @@ const ChatBot = () => {
             {messages.map((msg, idx) => (
               <div
                 key={idx}
-                className={`message ${msg.from} ${
-                  msg.error ? "error" : ""
-                } ${msg.isWarning ? "warning" : ""} ${
-                  msg.isNavigation ? "navigation" : ""
-                }`}
+                className={`message ${msg.from} ${msg.error ? "error" : ""
+                  } ${msg.isWarning ? "warning" : ""} ${msg.isNavigation ? "navigation" : ""
+                  }`}
               >
                 <div className="message-content">
                   <div className="message-text">
